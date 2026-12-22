@@ -18,7 +18,7 @@ Tiga digit terakhir NRP dibaca dari kanan.
 
 ## Foto yang digunakan
 
-Dataset memuat 22 foto asli dalam format HEIC. Setiap kelompok memiliki fungsi tersendiri.
+Dataset memuat 22 foto asli dalam format HEIC. Setiap kelompok memiliki fungsi tersendiri. Untuk menjalankan eksperimen lokal, tambahkan foto asli ke data/raw/ dan pertahankan folder anotasi. Foto pribadi tidak disertakan dalam pembaruan ini.
 
 | Kode | Jumlah | Fungsi |
 |---|---:|---|
@@ -34,7 +34,7 @@ Sebagai contoh, pada kasus FG03–BG04, kucing dari foto ketiga ditempatkan di a
 
 1. Impor [notebook eksperimen](fp-cv-belvany.ipynb) dan tambahkan isi `data/raw/` sebagai dataset privat. Gunakan satu salinan untuk setiap foto.
 2. Aktifkan akses internet agar Kaggle dapat memasang pustaka dan mengunduh bobot model.
-3. Pilih **Run All**. Bagian 07B menampilkan satu contoh dan bagian 09 menampilkan perbandingan seluruh kasus.
+3. Pilih **Run All**. Pastikan bagian 04 menunjukkan 10/10 trimap manual. Buka bagian 09B untuk melihat sepuluh perbandingan.
 
 ### Melalui komputer lokal
 
@@ -45,14 +45,14 @@ python -m pip install -r requirements.txt
 python run_all.py
 ```
 
-Setelah instalasi, cukup jalankan `python run_all.py` untuk mengulangi eksperimen. Program mengunduh [bobot U²-NetP](https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx) dan memeriksa keutuhan berkas dengan SHA-256. Jika internet terbatas, letakkan `u2netp.onnx` di folder utama terlebih dahulu. Evaluasi LPIPS juga memerlukan bobot AlexNet dan belum diuji dalam paket ini.
+Eksperimen utama memerlukan sepuluh PNG trimap manual. U²-NetP hanya diperlukan untuk demo tanpa mask atau jika mode cadangan diaktifkan di notebook. LPIPS memerlukan bobot AlexNet.
 
-Hasil setiap proses tersimpan di subfolder baru dalam `hasil_011/` dan dikemas ke `hasil_011.zip`. Hasil awal tetap tersedia dalam `hasil_v3/`. Program menggunakan seed 11. Jika pengaturan di [config.json](config.json) berubah, sesuaikan juga bagian 05 notebook agar kedua percobaan menggunakan parameter yang sama.
+Program lokal menyimpan hasil di hasil_manual_011/ dan notebook di hasil_trimap_011/. Keduanya menggunakan seed 11.
 
 ## Tahapan pengolahan
 
 1. **Menyiapkan foto.** Program menyesuaikan orientasi foto dan membuat salinan kerja dengan sisi terpanjang maksimal 768 piksel. Foto asli tetap tersimpan di `data/raw/`.
-2. **Menentukan batas objek.** U²-NetP memperkirakan letak objek. Program kemudian membagi gambar menjadi tiga wilayah yang disebut *trimap*. Putih menandai objek, hitam menandai latar, dan abu-abu menandai bagian yang masih perlu diperiksa.
+2. **Menentukan batas objek.** Saya membuat trimap untuk setiap foreground. Putih menandai objek, hitam menandai latar, dan abu-abu menandai area tepi yang akan dihitung.
 3. **Memperkirakan transparansi.** Pada bagian abu-abu, *closed-form matting* menghitung seberapa besar setiap piksel berasal dari objek. Tahap ini penting untuk mempertahankan detail halus seperti bulu kucing.
 4. **Menempatkan objek.** Setiap baris `PAIRS` berisi nomor FG, nomor BG, posisi pusat horizontal dan vertikal, lalu tinggi relatif objek. Posisi dan ukuran dipertahankan saat metode dibandingkan.
 5. **Menggabungkan gambar.** Alpha mengatur kontribusi warna objek dan latar pada setiap piksel. Poisson menyesuaikan perubahan intensitas di dalam batas objek. Penyesuaian warna Lab diuji untuk melihat pengaruhnya terhadap hasil kedua metode.
@@ -64,17 +64,17 @@ Hasil setiap proses tersimpan di subfolder baru dalam `hasil_011/` dan dikemas k
 | `grid.png` dan `zoom.png` | Tampilan keseluruhan dan detail tepi objek |
 | `metode_wajib.png` | Alpha dan NORMAL_CLONE murni, masing-masing tanpa dan dengan penyesuaian Lab penuh |
 | `survei.png` | Empat pilihan acak untuk responden |
-| [Statistik warna](hasil_v3/warna_Lab.csv) | Perubahan rata-rata dan simpangan baku setiap kanal Lab |
-| [Grafik pengujian lebar filter](hasil_v3/ablation.png) | Perubahan di tepi objek saat lebar filter diatur ke 1, 5, 11, dan 21 piksel |
+| [Statistik warna](hasil_manual/warna_Lab.csv) | Perubahan rata-rata dan simpangan baku setiap kanal Lab |
+| [Grafik pengujian lebar filter](hasil_manual/ablation.png) | Perubahan di tepi objek saat lebar filter diatur ke 1, 5, 11, dan 21 piksel |
 
 **Perbedaan yang perlu diperhatikan saat membaca survei** adalah perlakuan pada tepi objek. Survei V3 memakai Alpha dan Poisson dengan penyesuaian tepi, masing-masing tanpa dan dengan penyesuaian Lab 25%. Karena itu, hasil suara hanya berlaku untuk empat variasi tersebut. Grafik lebar filter menunjukkan seberapa banyak warna tepi berubah dibandingkan ukuran 1. Nilai yang lebih besar belum tentu berarti hasilnya lebih realistis.
 
 ## Status evaluasi
 
-- **Trimap mandiri.** Versi awal memakai bantuan model dan koreksi khusus pada FG02, FG05, serta FG06. Untuk memenuhi ketentuan D3, buka `anotasi.html`, buat trimap sendiri, lalu simpan misalnya sebagai `data/raw/anotasi/KUCING_FG01_TRIMAP.png`. Gunakan nilai 0, 128, dan 255. Jalankan kembali program setelah menyimpan anotasi. **[Tautan trimap mandiri]**
-- **Ketelitian alpha.** Siapkan sedikitnya dua potongan acuan manual berukuran 200 × 200 piksel di batas objek. Contoh nama `KUCING_FG03_ALPHA_120_230.png` menunjukkan sudut kiri atas pada x = 120 dan y = 230 di gambar kerja. Simpan di `data/raw/anotasi/`. Program menghitung SAD dan MSE pada wilayah abu-abu.
+- **Trimap mandiri.** [Folder anotasi](data/raw/anotasi) memuat enam trimap kucing dan empat trimap tumbler.
+- **Ketelitian alpha.** [Hasil SAD dan MSE](hasil_manual/alpha.csv) dihitung pada bagian abu-abu di dua potongan acuan berukuran 200 × 200 piksel dari FG03 dan FG07.
 - **Kemiripan dengan foto acuan.** PSNR, SSIM, dan LPIPS memerlukan sedikitnya satu pasangan yang sejajar. Pertahankan posisi kamera, tumbler, dan arah logo saat memotret. Masukkan pasangan ke `FIXED` jika koordinat FG sudah tepat dan ke `SCORE` setelah keselarasan GT diperiksa. Kedua daftar masih kosong pada V3.
-- **Penilaian responden.** Tunjukkan hanya lembar survei kepada minimal lima responden. Salin [formulir jawaban](hasil_v3/suara.csv) ke `data/raw/suara.csv` dan isi pilihan A–D dengan ID anonim. Jalankan ulang konfigurasi yang sama dan pastikan kunci pilihan sesuai dengan lembar yang dinilai. Rekap akan tersimpan dalam `rekap_survei.csv`.
+- **Penilaian responden.** Survei V3 menilai gambar sebelum perubahan trimap. Hasilnya disimpan terpisah. Penilaian versi manual memerlukan jawaban untuk gambar terbaru dengan [kunci yang sesuai](hasil_manual/kunci_survei.csv).
 - **Analisis pribadi.** Mahasiswa perlu menuliskan sendiri pembahasan tiga kasus gagal, menyertakan detail gambar, menjelaskan penyebab dan saran perbaikan, serta membandingkan hasil dengan hipotesis. **[Tautan pembahasan tiga kasus gagal dan perbandingan hipotesis]**
 
 ## Mencoba foto baru
