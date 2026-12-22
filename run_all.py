@@ -309,7 +309,7 @@ FIXED = set()
 SCORE = set()
 WIDTHS = [1, 5, 11, 21]
 USE_LPIPS = True
-OUT = WORK/'hasil_011'
+OUT = WORK/'hasil_manual_011'
 OUT.mkdir(exist_ok=True)
 
 def matte(rgb, path, binary_ok=False):
@@ -858,12 +858,18 @@ if __name__ == '__main__':
         photos = inspect_data(files,WORK)
         if not photos:
             parser.error('Data kosong. Periksa data/raw/')
+        missing = [k for k in FG if k not in photos or k+'_TRIMAP' not in files]
+        if missing:
+            parser.error(f'Periksa foto dan PNG trimap manual untuk {missing}')
         files,masks = automatic(photos,files,WORK,show=False)
         editor(photos,WORK,masks)
         RUN = Path(tempfile.mkdtemp(prefix='run_',dir=OUT))
         done = experiment(photos,files,RUN,show=False)
         uji_registrasi()
-        rekap_v3(ROOT,RUN)
+        if any(ROOT.rglob('suara.csv')):
+            old = WORK/'survei_lama_V3'
+            old.mkdir(exist_ok=True)
+            rekap_v3(ROOT,old)
         if done:
-            print(shutil.make_archive(str(WORK/'hasil_011'),'zip',RUN))
+            print(shutil.make_archive(str(WORK/'hasil_manual_011'),'zip',RUN))
         print(RUN)
