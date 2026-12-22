@@ -6,8 +6,6 @@ Saat kucing dipindahkan dari lantai ke kasur, detail bulu di sepanjang ekornya p
 
 Proyek ini membandingkan dua cara menggabungkan objek dengan latar baru, yaitu *alpha blending* dengan *feathering* dan *Poisson blending*. Keduanya juga diuji dengan penyesuaian warna untuk melihat pengaruhnya terhadap tampilan akhir.
 
-**[Lihat galeri 10 kasus](CPMK4_011_V3_Galeri.ipynb)** · [Contoh kucing](hasil_v3/KUCING_FG03_KUCING_BG04/metode_wajib.png) · [Detail tepi tumbler](hasil_v3/TUMBLER_FG08_TUMBLER_BG06/zoom.png)
-
 ## Ketentuan berdasarkan NRP
 
 Tiga digit terakhir NRP dibaca dari kanan.
@@ -34,7 +32,7 @@ Sebagai contoh, pada kasus FG03–BG04, kucing dari foto ketiga ditempatkan di a
 
 ### Melalui Kaggle
 
-1. Impor [notebook eksperimen](CPMK4_011_V3.ipynb) dan tambahkan isi `data/raw/` sebagai dataset privat. Gunakan satu salinan untuk setiap foto.
+1. Impor [notebook eksperimen](fp-cv-belvany.ipynb) dan tambahkan isi `data/raw/` sebagai dataset privat. Gunakan satu salinan untuk setiap foto.
 2. Aktifkan akses internet agar Kaggle dapat memasang pustaka dan mengunduh bobot model.
 3. Pilih **Run All**. Bagian 07B menampilkan satu contoh dan bagian 09 menampilkan perbandingan seluruh kasus.
 
@@ -73,11 +71,11 @@ Hasil setiap proses tersimpan di subfolder baru dalam `hasil_011/` dan dikemas k
 
 ## Status evaluasi
 
-- **Trimap mandiri.** Versi awal memakai bantuan model dan koreksi khusus pada FG02, FG05, serta FG06. Untuk memenuhi ketentuan D3, buka `anotasi.html`, buat trimap sendiri, lalu simpan misalnya sebagai `data/raw/anotasi/KUCING_FG01_TRIMAP.png`. Gunakan nilai 0, 128, dan 255. Jalankan kembali program setelah menyimpan anotasi.
+- **Trimap mandiri.** Versi awal memakai bantuan model dan koreksi khusus pada FG02, FG05, serta FG06. Untuk memenuhi ketentuan D3, buka `anotasi.html`, buat trimap sendiri, lalu simpan misalnya sebagai `data/raw/anotasi/KUCING_FG01_TRIMAP.png`. Gunakan nilai 0, 128, dan 255. Jalankan kembali program setelah menyimpan anotasi. **[Tautan trimap mandiri]**
 - **Ketelitian alpha.** Siapkan sedikitnya dua potongan acuan manual berukuran 200 × 200 piksel di batas objek. Contoh nama `KUCING_FG03_ALPHA_120_230.png` menunjukkan sudut kiri atas pada x = 120 dan y = 230 di gambar kerja. Simpan di `data/raw/anotasi/`. Program menghitung SAD dan MSE pada wilayah abu-abu.
 - **Kemiripan dengan foto acuan.** PSNR, SSIM, dan LPIPS memerlukan sedikitnya satu pasangan yang sejajar. Pertahankan posisi kamera, tumbler, dan arah logo saat memotret. Masukkan pasangan ke `FIXED` jika koordinat FG sudah tepat dan ke `SCORE` setelah keselarasan GT diperiksa. Kedua daftar masih kosong pada V3.
 - **Penilaian responden.** Tunjukkan hanya lembar survei kepada minimal lima responden. Salin [formulir jawaban](hasil_v3/suara.csv) ke `data/raw/suara.csv` dan isi pilihan A–D dengan ID anonim. Jalankan ulang konfigurasi yang sama dan pastikan kunci pilihan sesuai dengan lembar yang dinilai. Rekap akan tersimpan dalam `rekap_survei.csv`.
-- **Analisis pribadi.** Mahasiswa perlu menuliskan sendiri pembahasan tiga kasus gagal, menyertakan detail gambar, menjelaskan penyebab dan saran perbaikan, serta membandingkan hasil dengan hipotesis.
+- **Analisis pribadi.** Mahasiswa perlu menuliskan sendiri pembahasan tiga kasus gagal, menyertakan detail gambar, menjelaskan penyebab dan saran perbaikan, serta membandingkan hasil dengan hipotesis. **[Tautan pembahasan tiga kasus gagal dan perbandingan hipotesis]**
 
 ## Mencoba foto baru
 
@@ -89,4 +87,9 @@ Gunakan mask biner atau trimap dengan orientasi yang sama seperti foto. Ulangi d
 
 ## Sumber dan izin penggunaan foto
 
-Saya menyediakan foto pribadi untuk proyek ini. [Daftar foto](data/manifest.csv) mencatat kamera, waktu pengambilan, dan nilai pemeriksaan keutuhan berkas. [Foto pendamping NRP](data/raw/pendamping_nrp/README.md) coming soon. Dua pasangan dengan kondisi pencahayaan berbeda ada di foto FG coming soon.
+Saya menyediakan foto pribadi untuk proyek ini. [Daftar foto](data/manifest.csv) mencatat kamera, waktu pengambilan, dan nilai pemeriksaan keutuhan berkas.
+
+- Foto pendamping NRP — **[Tautan folder foto pendamping]**
+- Pasangan pencahayaan 1 — **[Kode FG dan BG serta perbedaan pencahayaan]**
+- Pasangan pencahayaan 2 — **[Kode FG dan BG serta perbedaan pencahayaan]**
+- Izin penggunaan foto — **[Keterangan tentang orang yang terlihat dalam foto dan izin yang diperoleh, jika ada]**
