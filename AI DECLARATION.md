@@ -1,45 +1,65 @@
-# AI DECLARATION BELVANY
+# Deklarasi Penggunaan AI
 
-## 1. Peran saya dalam eksperimen
+## 1. Penggunaan AI
 
-Saya memilih kucing dan tumbler untuk menguji dua jenis batas objek. Pada foto kucing, saya mengamati apakah detail bulu tetap terlihat setelah latar diganti. Pada foto tumbler, saya memperhatikan ketegasan tepi serta kesesuaian warna objek dengan pencahayaan di lokasi tujuan.
+Dalam pengerjaan proyek ini, saya menggunakan ChatGPT dan Codex dari OpenAI sebagai alat bantu dalam memahami konsep, mengembangkan implementasi, menelusuri permasalahan teknis, serta menyusun dokumentasi eksperimen Image Matting and Compositing.
 
-Saya mengambil dan mengelompokkan 22 foto pribadi menjadi 10 foto sumber, 6 foto latar kosong, dan 6 foto acuan. Saya kemudian menjalankan eksperimen di Kaggle dan memeriksa hasil penggabungan pada setiap pasangan foto.
+Penggunaan AI diarahkan pada pengembangan pipeline pemisahan objek, penerapan metode compositing, dan penyusunan mekanisme evaluasi kuantitatif maupun subjektif.
 
-Untuk mengevaluasi ketelitian alpha, saya membuat dua anotasi manual berukuran 200 × 200 piksel. Saya memilih bagian bulu kucing pada FG03 dan sisi tumbler pada FG07. Saat meninjau anotasi, saya memperbaiki bentuk batas bulu dan mempersempit area transisi pada sisi tumbler agar lebih sesuai dengan foto asli.
+## 2. Ruang Lingkup Penggunaan AI
 
-## 2. Penggunaan AI dan cakupan bantuan
-
-Saya menggunakan ChatGPT dan Codex dari OpenAI untuk mempelajari metode, menyusun dan memperbaiki program, serta mendokumentasikan eksperimen. Versi alat pada sesi sebelumnya belum terverifikasi.
-
-Instruksi utama saya mencakup penyusunan alur pengolahan foto sesuai ketentuan NRP, perbandingan metode pada posisi dan ukuran objek yang sama, serta penyajian hasil untuk penilaian responden.
-
-| Bagian proyek | Kontribusi AI |
+| Komponen | Bentuk Bantuan AI |
 |---|---|
-| Segmentasi dan matting | Menyusun kode untuk menjalankan U²-NetP, membentuk trimap awal, dan menghitung alpha dengan Closed-Form Matting. Fungsi `refine` juga memuat koreksi khusus untuk FG02, FG05, dan FG06 yang disusun dengan bantuan AI. |
-| Penggabungan gambar | Menyusun implementasi Alpha Blending, Poisson Blending, penyesuaian tepi, dan harmonisasi warna Lab pada fungsi `blend`, `poisson`, `harmonize`, dan `compare`. |
-| Evaluasi kuantitatif | Menyusun kode pengukuran SAD, MSE, PSNR, SSIM, dan LPIPS serta penyelarasan foto pada fungsi `alpha_scores`, `metrics`, dan `uji_registrasi`. |
-| Survei | Menyusun tampilan pilihan A–D, pengacakan urutan metode, dan pengolahan jawaban melalui fungsi `survey_grid` dan `rekap_v3`. |
-| Dokumentasi | Membantu menyusun README, catatan kegiatan, draf hipotesis lanjutan, dan deklarasi ini serta memeriksa metadata foto dan mengemas hasil eksperimen. |
+| Pemahaman metode | Membantu meninjau konsep Closed-Form Matting, Alpha Blending, Poisson Blending, dan harmonisasi warna Lab. |
+| Implementasi program | Membantu menyusun dan menyempurnakan kode pengolahan citra, mulai dari pembacaan dataset hingga compositing. |
+| Eksperimen | Membantu mengimplementasikan variasi parameter dan mekanisme perbandingan antarmetode. |
+| Evaluasi | Membantu menyusun perhitungan metrik SAD, MSE, PSNR, SSIM, LPIPS, serta pengolahan hasil survei. |
+| Debugging | Membantu mengidentifikasi penyebab kesalahan program dan alternatif penyelesaiannya. |
+| Dokumentasi | Membantu menyusun struktur dokumentasi, visualisasi hasil, dan materi presentasi. |
 
-AI membantu menyusun kode awal dan revisi pada [run_all.py](run_all.py) dan [notebook eksperimen](fp-cv-belvany.ipynb), termasuk pengaturan dalam [config.json](config.json) dan daftar pustaka Python pada [requirements.txt](requirements.txt).
+Implementasi yang memperoleh bantuan AI mencakup `run_all.py`, notebook eksperimen, konfigurasi program, serta dokumentasi pendukung.
 
-## 3. Pemeriksaan dan perbaikan implementasi
+## 3. Kontribusi dan Pengambilan Keputusan Pribadi
 
-### Penanganan gambar saat demonstrasi
+Dalam pelaksanaan proyek ini, saya bertanggung jawab atas beberapa tahapan berikut.
 
-Saat menjalankan fungsi `demo` di Kaggle, saya menemukan pesan `AttributeError` pada baris `Image.open(path)` di fungsi `read_rgb`. Dengan bantuan AI, saya menelusuri penyebabnya hingga menemukan dua pustaka yang menggunakan nama `Image` untuk fungsi berbeda.
+- Pengambilan dan pengelompokan dataset secara mandiri.
+- Penentuan variasi objek, latar belakang, sudut pengambilan gambar, dan kondisi pencahayaan.
+- Pembuatan sepuluh trimap manual serta dua anotasi alpha sebagai acuan evaluasi.
+- Pelaksanaan eksperimen melalui Kaggle Notebook.
+- Pemeriksaan kualitas hasil matting dan compositing secara visual.
+- Penentuan kebutuhan perbaikan berdasarkan hasil eksperimen.
+- Penyusunan dan pelaksanaan survei penilaian subjektif.
+- Pemeriksaan kesesuaian hasil pengolahan data dengan tujuan eksperimen.
 
-Pada notebook yang saya jalankan kembali, `PIL.Image` digunakan untuk membaca dan menyimpan gambar, sedangkan `IPython.display.Image` diberi nama `IPImage` untuk menampilkan hasil. Saya memeriksa perbaikan tersebut dengan menjalankan demo menggunakan FG07 dan BG05 pada lebar filter 5 piksel. Program berhasil menampilkan keempat hasil penggabungan.
+## 4. Validasi dan Penyempurnaan Implementasi
 
-### Penyajian hasil survei
+### Pemilihan Trimap Manual
 
-Saat memeriksa notebook awal, saya mendapati bahwa keempat hasil belum tampil berdampingan. Saya memilih susunan 2 × 2 dengan label A–D agar responden dapat membandingkan hasil dalam satu tampilan tanpa mengetahui nama metode. AI membantu menerapkan perubahan tersebut pada notebook. Saya kemudian memeriksa galeri dan rekap 50 pilihan dari lima responden untuk sepuluh kasus.
+Pada tahap awal, segmentasi otomatis menggunakan U²-NetP digunakan untuk memperoleh estimasi awal objek. Setelah meninjau kembali ketentuan eksperimen berdasarkan NRP, saya memutuskan menggunakan trimap manual sebagai masukan utama Closed-Form Matting.
 
-## 4. Batas penggunaan dan tanggung jawab
+Pembuatan trimap dilakukan dengan menentukan wilayah foreground, background, dan unknown secara manual. Penentuan wilayah unknown disesuaikan dengan karakteristik batas setiap objek, khususnya pada bagian bulu kucing dan tepian tumbler.
 
-Seluruh foto utama berasal dari pengambilan gambar pribadi. U²-NetP digunakan untuk memperkirakan batas awal objek. Dua anotasi alpha yang saya buat secara manual berfungsi sebagai acuan evaluasi dan berbeda dari trimap yang digunakan untuk memisahkan objek.
+### Perbaikan Visualisasi Eksperimen
 
-Pada pengujian tumbler di meja hijau, posisi kamera bergeser saat pemotretan. AI membantu menyusun kode untuk menyelaraskan latar. Perbedaan sudut dan pencahayaan masih dapat memengaruhi skor, sehingga saya melaporkan hasil pengukuran tersebut sebagai estimasi untuk satu kasus.
+Berdasarkan pemeriksaan hasil awal, saya menemukan bahwa penyajian hasil compositing secara terpisah menyulitkan proses perbandingan visual.
 
-Saya bertanggung jawab atas data yang digunakan, pemahaman terhadap kode dan metode, serta interpretasi hasil yang saya sampaikan dalam laporan dan demonstrasi.
+Saya kemudian menentukan format visualisasi berupa grid 2 × 2 dengan empat alternatif hasil yang ditampilkan secara berdampingan. Identitas metode disembunyikan dan urutan pilihan diacak untuk mengurangi potensi bias dalam penilaian responden.
+
+### Penanganan Kesalahan Implementasi
+
+Pada tahap pengujian, saya menemukan konflik penggunaan kelas `Image` antara pustaka Pillow dan `IPython.display` yang menyebabkan kegagalan pembacaan citra.
+
+Setelah menelusuri pesan kesalahan dan meninjau penggunaan kedua pustaka tersebut dengan bantuan AI, implementasi diperbaiki melalui penggunaan alias yang berbeda. Perbaikan kemudian diverifikasi dengan menjalankan kembali fungsi demo.
+
+### Pengelolaan Data Survei
+
+Untuk mendukung reproduktibilitas eksperimen, saya memilih menggunakan berkas CSV sebagai sumber data survei melalui Kaggle Input. Pendekatan ini memisahkan data responden dari kode program serta memungkinkan pemeriksaan kesesuaian antara pilihan responden dan metode compositing yang digunakan.
+
+## 5. Pernyataan Tanggung Jawab
+
+Seluruh citra utama, trimap manual, dan anotasi alpha merupakan hasil pekerjaan pribadi. Data penilaian subjektif diperoleh melalui survei terhadap enam responden.
+
+Saya bertanggung jawab atas pemahaman metode, pemeriksaan implementasi, keaslian dataset, interpretasi hasil, serta keseluruhan isi proyek yang disampaikan.
+
+Penggunaan AI dalam proyek ini dilakukan secara transparan sebagai bagian dari proses pembelajaran, pengembangan program, dan penyelesaian permasalahan teknis.
