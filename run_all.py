@@ -36,10 +36,40 @@ def scan(root):
         key = re.sub(r'[\s-]+','_',path.name.split('.')[0].upper())
         if not any(key == k or key.startswith(k+'_') for k in ALL):
             continue
+        if '_TRIMAP' in key: continue
         if key in found:
             raise ValueError(f'Duplikat {key} di {found[key]} dan {path}')
         found[key] = path
     return found
+
+def manual_input(root, work):
+    dest = work/'manual_input'
+    dest.mkdir(exist_ok=True,parents=True)
+    chosen, sources = {}, {}
+    def add(name,source,read):
+        key = re.sub(r'\s*\(\d+\)$','',Path(name).stem.upper())
+        if key not in {k+'_TRIMAP' for k in FG} or not name.lower().endswith('.png'):
+            return
+        data = read()
+        path = dest/(key+'.png')
+        if key in chosen:
+            if path.read_bytes()!=data:
+                raise ValueError(f'Dua versi {key}. Sisakan satu saja. {sources[key]} dan {source}')
+            return
+        path.write_bytes(data)
+        chosen[key],sources[key] = path,source
+    def valid(p):
+        return not any(x.lower().startswith(('usulan_trimap','hasil_','manual_input','__macosx')) for x in p.parts)
+    for p in sorted(root.rglob('*')):
+        if not p.is_file() or not valid(p): continue
+        if p.suffix.lower()=='.png':
+            add(p.name,str(p),p.read_bytes)
+        elif p.suffix.lower()=='.zip' and 'trimap' in p.stem.lower():
+            with zipfile.ZipFile(p) as z:
+                for item in z.infolist():
+                    if valid(Path(item.filename)):
+                        add(item.filename,f'{p}!{item.filename}',lambda: z.read(item))
+    return chosen,sources
 
 def read_rgb(path, side=SIDE):
     with Image.open(path) as im:
@@ -90,7 +120,7 @@ def inspect_data(files,work):
                               pendamping=(k+'_NRP' in files)))
         photos[k] = read_rgb(files[k])
     table(work/'cek_data.csv',audit)
-    gallery(list(photos.items()),work/'kontak.png')
+    gallery(list(photos.items()),work/'kontak.png',show=False)
     return photos
 
 
@@ -196,7 +226,7 @@ def automatic(photos,files,work,show=True):
                 t = np.array(img.convert('L'))
             if t.shape!=photos[k].shape[:2] or set(np.unique(t).tolist()) not in ({0,128,255},{0,127,255}):
                 raise ValueError(f'Periksa dimensi dan tiga warna pada {key}.')
-            print(k,'memakai koreksi dari input')
+            print(k,'memakai trimap dari input')
         else:
             t = make_tri(predict(photos[k]),10 if k.startswith('KUCING') else 5)
             t = refine(k,photos[k],t)
@@ -668,7 +698,7 @@ def uji_registrasi():
     gallery([('Latar asli',photos['TUMBLER_BG06']),('Latar setelah registrasi',bg),
              ('Tumpukan dan area ukur',cek),('Kontur FG08 pada GT06',overlay)],
             out/'cek.png',cols=2,show=False)
-    display(PreviewReg(filename=str(out/'cek.png')))
+    print('Pemeriksaan registrasi:', out/'cek.png')
     # Batasi citra sebelum blending agar bagian hitam tidak masuk perhitungan.
     f,a,b,g=F[region].copy(),A[region].copy(),bg[region].copy(),gt[region].copy()
     if np.any(a[[0,-1],:]>.05) or np.any(a[:,[0,-1]]>.05):
@@ -679,7 +709,7 @@ def uji_registrasi():
     adj,_=harmonize(f,a,b,.25)
     var['Alpha_Lab25']=blend(adj,a,b,3)
     gallery(list(var.items())+[('GT06',g)],out/'perbandingan.png',cols=3,show=False)
-    display(PreviewReg(filename=str(out/'perbandingan.png')))
+    print('Perbandingan registrasi:', out/'perbandingan.png')
     rows=[]
     for k,im in var.items():
         save(out/(k+'.png'),im)
@@ -743,25 +773,67 @@ def rekap_manual(ROOT,RUN,manual):
     plt.close()
 
 
-def demo(image,mask,background,width=5,output=WORK/'demo'):
-    rgb,bg = read_rgb(image),read_rgb(background)
-    if mask is None:
-        mask = WORK/'demo_trimap.png'
-        save(mask,make_tri(predict(rgb),8))
-    f,a,tri = matte(rgb,mask,binary_ok=True)
-    F,A = place(f,a,bg,.5,.53,.7)
-    variants,_ = compare(F,A,bg,width)
-    output = Path(output)
-    output.mkdir(exist_ok=True,parents=True)
-    save(output/'alpha_matte.png',u8(a*255))
-    save(output/'objek.png',np.dstack((f,u8(a*255))))
-    for name,im in variants.items():
-        save(output/(name+'.png'),im)
-    gallery(list(variants.items()),output/'demo.png',show=KAGGLE)
-    return output
+def demo(image, mask, background, width=5, output=None):
 
-# Contoh setelah mengunggah trimap
-# demo(files['TUMBLER_FG07'], files['TUMBLER_FG07_TRIMAP'], files['TUMBLER_BG05'], 11)
+    # Menyiapkan folder hasil
+    if output is None:
+        output = WORK / f'demo_width_{width}'
+
+    output = Path(output)
+    output.mkdir(exist_ok=True, parents=True)
+
+    # Membaca foreground dan background
+    rgb = read_rgb(image)
+    bg = read_rgb(background)
+
+    # Segmentasi otomatis jika mask tidak diberikan
+    if mask is None:
+        print("Menjalankan segmentasi otomatis U²-NetP...")
+
+        mask = output / 'demo_trimap.png'
+        save(mask, make_tri(predict(rgb), 8))
+
+    else:
+        print("Menggunakan mask yang diberikan...")
+
+    # Closed-Form Matting
+    print("Menghitung alpha matte...")
+
+    f, a, tri = matte(rgb, mask, binary_ok=True)
+
+    # Mengatur posisi dan ukuran objek
+    F, A = place(
+        f, a, bg,
+        0.5,    # Posisi horizontal
+        0.53,   # Posisi vertikal
+        0.7     # Tinggi relatif objek
+    )
+
+    # Menjalankan empat metode compositing
+    print("Menjalankan proses compositing...")
+
+    variants, _ = compare(F, A, bg, width)
+
+    # Menyimpan hasil
+    save(output / 'alpha_matte.png', u8(a * 255))
+    save(output / 'objek.png', np.dstack((f, u8(a * 255))))
+
+    for name, im in variants.items():
+        save(output / f'{name}.png', im)
+
+    # Menampilkan hasil perbandingan
+    gallery(
+        list(variants.items()),
+        output / 'demo.png',
+        show=False
+    )
+
+    print(f"\nFeathering width = {width}")
+    print(f"Hasil tersimpan di {output}")
+
+    print('Galeri demo:', output / 'demo.png')
+
+    return output
 
 if __name__ == '__main__':
     import argparse
@@ -773,16 +845,21 @@ if __name__ == '__main__':
     if any([args.input,args.mask,args.background]):
         if not all([args.input,args.background]):
             parser.error('Lengkapi --input dan --background')
-        print(demo(args.input,args.mask,args.background,args.width,WORK/f'demo_width_{args.width}'))
+        demo(args.input,args.mask,args.background,args.width)
     else:
         config_path = Path(__file__).with_name('config.json')
-        if config_path.exists():
+        if not config_path.is_file():
+            parser.error('config.json tidak ditemukan di samping run_all.py')
+        else:
             cfg = json.loads(config_path.read_text(encoding='utf8'))
             LAB_STRENGTH = cfg.get('LAB_STRENGTH',.25)
             FEATHER = cfg.get('FEATHER',3)
             PAIRS,WIDTHS,USE_LPIPS = cfg['PAIRS'],cfg['WIDTHS'],cfg['USE_LPIPS']
             FIXED,SCORE = [set(map(tuple,cfg[k])) for k in ['FIXED','SCORE']]
         files = scan(ROOT)
+        manual, sources = manual_input(ROOT, WORK)
+        files.update(manual)
+        print(f'Trimap manual {len(manual)}/{len(FG)}')
         photos = inspect_data(files,WORK)
         if not photos:
             parser.error('Data kosong. Periksa data/raw/')
@@ -793,11 +870,16 @@ if __name__ == '__main__':
         editor(photos,WORK,masks)
         RUN = Path(tempfile.mkdtemp(prefix='run_',dir=OUT))
         done = experiment(photos,files,RUN,show=False)
+        print('Grafik ablasi:', (RUN/'ablation.png').resolve())
         uji_registrasi()
         rekap_manual(ROOT,RUN,FG)
-        shutil.copyfile(config_path,RUN/'config.json')
+        cfg.update(mode_trimap='manual', jumlah_manual=len(manual))
+        (RUN/'config.json').write_text(json.dumps(cfg,indent=2),encoding='utf8')
         import hashlib
         table(RUN/'sumber_trimap.csv',[dict(foto=k,sumber='manual',berkas=str(files[k+'_TRIMAP']),sha256=hashlib.sha256(files[k+'_TRIMAP'].read_bytes()).hexdigest()) for k in FG])
         if done:
+            with zipfile.ZipFile(WORK/'Untuk_Responden_trimap_011.zip','w',zipfile.ZIP_DEFLATED) as z:
+                for case in done:
+                    z.write(RUN/case/'survei.png',case+'.png')
             print(shutil.make_archive(str(WORK/'hasil_manual_011'),'zip',RUN))
         print(RUN)
