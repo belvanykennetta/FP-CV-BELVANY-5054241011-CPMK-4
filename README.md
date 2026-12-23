@@ -83,7 +83,7 @@ Enam responden memilih gambar paling realistis untuk masing-masing dari sepuluh 
 | Poisson dengan penyesuaian tepi | 8 | 13,33% |
 | Poisson dengan penyesuaian tepi dan Lab 25% | 6 | 10,00% |
 
-[Rekap per kasus](hasil_manual/rekap_per_kasus.csv) · [Grafik](hasil_manual/grafik_survei.png) · [Analisis pribadi yang perlu dilengkapi](ANALISIS.md)
+[Rekap per kasus](hasil_manual/rekap_per_kasus.csv) · [Grafik](hasil_manual/grafik_survei.png) · [Analisis hasil eksperimen](ANALISIS.md)
 
 Survei memakai Poisson dengan penyesuaian tepi. NORMAL_CLONE murni tersedia sebagai pembanding terpisah di `metode_wajib.png`. Hasil survei ini tidak mengukur pilihan langsung antara Alpha dan NORMAL_CLONE murni.
 
