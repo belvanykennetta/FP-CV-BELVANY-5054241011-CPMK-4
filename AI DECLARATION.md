@@ -1,4 +1,4 @@
-# Deklarasi Penggunaan AI
+# AI DECLARATION BELVANY
 
 ## 1. Penggunaan AI
 
