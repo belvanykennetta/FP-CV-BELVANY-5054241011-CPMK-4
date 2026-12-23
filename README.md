@@ -74,7 +74,7 @@ Program lokal menyimpan hasil di hasil_manual_011/ dan notebook di hasil_trimap_
 - **Trimap mandiri.** [Folder anotasi](data/raw/anotasi) memuat enam trimap kucing dan empat trimap tumbler.
 - **Ketelitian alpha.** [Hasil SAD dan MSE](hasil_manual/alpha.csv) dihitung pada bagian abu-abu di dua potongan acuan berukuran 200 × 200 piksel dari FG03 dan FG07.
 - **Kemiripan dengan foto acuan.** PSNR, SSIM, dan LPIPS memerlukan sedikitnya satu pasangan yang sejajar. Pertahankan posisi kamera, tumbler, dan arah logo saat memotret. Masukkan pasangan ke `FIXED` jika koordinat FG sudah tepat dan ke `SCORE` setelah keselarasan GT diperiksa. Kedua daftar masih kosong pada V3.
-- **Penilaian responden.** Survei V3 menilai gambar sebelum perubahan trimap. Hasilnya disimpan terpisah. Penilaian versi manual memerlukan jawaban untuk gambar terbaru dengan [kunci yang sesuai](hasil_manual/kunci_survei.csv).
+- **Penilaian responden.** Evaluasi subjektif dilakukan terhadap 10 kasus compositing dengan melibatkan 6 responden. Setiap responden memilih satu dari empat alternatif gambar yang dianggap paling realistis. Urutan metode diacak untuk mengurangi bias penilaian. Dari 60 suara yang terkumpul, Alpha memperoleh 40%, Alpha dengan penyesuaian Lab memperoleh 36,67%, Poisson dengan penyesuaian tepi memperoleh 13,33%, dan Poisson dengan penyesuaian tepi serta Lab memperoleh 10%.
 - **Analisis pribadi.** Mahasiswa perlu menuliskan sendiri pembahasan tiga kasus gagal, menyertakan detail gambar, menjelaskan penyebab dan saran perbaikan, serta membandingkan hasil dengan hipotesis. **[Tautan pembahasan tiga kasus gagal dan perbandingan hipotesis]**
 
 ## Mencoba foto baru
