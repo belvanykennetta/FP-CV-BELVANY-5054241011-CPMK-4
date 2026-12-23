@@ -85,11 +85,21 @@ python run_all.py --input foto.jpg --mask mask.png --background latar.jpg --widt
 
 Gunakan mask biner atau trimap dengan orientasi yang sama seperti foto. Ulangi dengan `--width 11` untuk mengamati perubahan pada batas objek.
 
-## Sumber dan izin penggunaan foto
+## Sumber dan Izin Penggunaan Foto
 
-Saya menyediakan foto pribadi untuk proyek ini. [Daftar foto](data/manifest.csv) mencatat kamera, waktu pengambilan, dan nilai pemeriksaan keutuhan berkas.
+Seluruh foto dalam proyek ini merupakan hasil dokumentasi pribadi yang diambil di lingkungan rumah dan digunakan untuk keperluan akademik.
 
-- Foto pendamping NRP — **[Tautan folder foto pendamping]**
-- Pasangan pencahayaan 1 — **[Kode FG dan BG serta perbedaan pencahayaan]**
-- Pasangan pencahayaan 2 — **[Kode FG dan BG serta perbedaan pencahayaan]**
-- Izin penggunaan foto — **[Keterangan tentang orang yang terlihat dalam foto dan izin yang diperoleh, jika ada]**
+### Dokumentasi Foto
+
+Dataset terdiri atas 22 foto utama, meliputi 10 foto foreground, 6 foto background, dan 6 foto ground truth. Selain itu, terdapat 10 foto pendamping NRP dan satu foto tambahan sebagai bukti perubahan tata letak kamar.
+
+Sebagian foto pendamping NRP, khususnya KUCING_FG01 hingga KUCING_FG06, diambil secara terpisah di lokasi yang sama dengan foto foreground. Hal ini dilakukan karena Doumu, kucing yang menjadi objek penelitian, sedang menjalani perawatan pascasterilisasi sehingga tidak memungkinkan untuk dilakukan pengambilan gambar ulang.
+
+### Metadata EXIF
+
+Seluruh 33 foto memiliki informasi kamera dan waktu pengambilan yang dapat terbaca. Metadata asli dipertahankan untuk mendukung verifikasi keaslian dataset.
+
+Informasi mengenai perangkat kamera, waktu pengambilan, resolusi, dan nilai SHA-256 setiap berkas dapat dilihat pada [Rekap Metadata EXIF](data/raw/EXIF.csv).
+
+Koordinat GPS tidak dicantumkan dalam rekap untuk menjaga privasi.
+
