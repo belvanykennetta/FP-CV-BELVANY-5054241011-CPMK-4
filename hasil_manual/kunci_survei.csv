@@ -1,0 +1,11 @@
+kasus,A,B,C,D
+KUCING_FG01_KUCING_BG04,Alpha,Poisson_tepi,Alpha_Lab,Poisson_tepi_Lab
+KUCING_FG02_KUCING_BG01,Poisson_tepi,Alpha,Alpha_Lab,Poisson_tepi_Lab
+KUCING_FG03_KUCING_BG04,Alpha,Poisson_tepi_Lab,Alpha_Lab,Poisson_tepi
+KUCING_FG04_KUCING_BG03,Alpha_Lab,Poisson_tepi_Lab,Alpha,Poisson_tepi
+KUCING_FG05_KUCING_BG02,Poisson_tepi,Poisson_tepi_Lab,Alpha,Alpha_Lab
+KUCING_FG06_KUCING_BG04,Poisson_tepi_Lab,Poisson_tepi,Alpha_Lab,Alpha
+TUMBLER_FG07_TUMBLER_BG05,Poisson_tepi,Alpha,Alpha_Lab,Poisson_tepi_Lab
+TUMBLER_FG08_TUMBLER_BG06,Poisson_tepi,Poisson_tepi_Lab,Alpha_Lab,Alpha
+TUMBLER_FG09_TUMBLER_BG06,Poisson_tepi,Alpha_Lab,Poisson_tepi_Lab,Alpha
+TUMBLER_FG10_TUMBLER_BG05,Poisson_tepi_Lab,Alpha,Alpha_Lab,Poisson_tepi
