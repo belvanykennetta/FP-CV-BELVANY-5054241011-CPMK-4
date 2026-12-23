@@ -102,6 +102,8 @@ Seluruh foto dalam proyek ini merupakan hasil dokumentasi pribadi yang diambil d
 Dataset terdiri atas 22 foto utama, meliputi 10 foto foreground, 6 foto background, dan 6 foto ground truth. Selain itu, terdapat 10 foto pendamping NRP dan satu foto tambahan sebagai bukti perubahan tata letak kamar.
 Sebagian foto pendamping NRP, khususnya KUCING_FG01 hingga KUCING_FG06, diambil secara terpisah di lokasi yang sama dengan foto foreground. Hal ini dilakukan karena Doumu, kucing yang menjadi objek penelitian, sedang menjalani perawatan pascasterilisasi sehingga tidak memungkinkan untuk dilakukan pengambilan gambar ulang.
 
+Dataset : [https://drive.google.com/drive/folders/1tz1B8xN58pFavLU705m_1cWQp1_fnqID?usp=drive_link](https://drive.google.com/drive/folders/1tz1B8xN58pFavLU705m_1cWQp1_fnqID?usp=drive_link)
+
 ### Metadata EXIF
 Seluruh 33 foto memiliki informasi kamera dan waktu pengambilan yang dapat terbaca. Metadata asli dipertahankan untuk mendukung verifikasi keaslian dataset.
 
